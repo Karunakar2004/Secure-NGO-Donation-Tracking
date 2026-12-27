@@ -1,0 +1,173 @@
+{% extends 'base.html' %}
+
+{% block title %}Make Donation - NGO Fund Tracker{% endblock %}
+
+{% block navbar %}
+<nav class="navbar navbar-expand-lg">
+    <div class="container">
+        <a class="navbar-brand" href="{{ url_for('donor_dashboard') }}">
+            <i class="fas fa-hand-holding-heart me-2 floating-icon"></i>NGO Fund Tracker
+        </a>
+        <div class="d-flex align-items-center">
+            <span class="text-white me-3"><i class="fas fa-hand-holding-usd me-2"></i>{{ name }}</span>
+            <a href="{{ url_for('logout') }}" class="btn btn-light" style="border-radius: 25px;">
+                <i class="fas fa-sign-out-alt me-2"></i>Logout
+            </a>
+        </div>
+    </div>
+</nav>
+{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-3">
+        <div class="sidebar">
+            <h5 class="mb-4" style="color: #C71585;"><i class="fas fa-bars me-2"></i>Donor Menu</h5>
+            <a href="{{ url_for('donor_dashboard') }}" class="sidebar-link">
+                <i class="fas fa-tachometer-alt"></i>Dashboard
+            </a>
+            <a href="{{ url_for('donor_make_donation') }}" class="sidebar-link active">
+                <i class="fas fa-donate"></i>Make Donation
+            </a>
+            <a href="{{ url_for('donor_donation_history') }}" class="sidebar-link">
+                <i class="fas fa-history"></i>Donation History
+            </a>
+            <a href="{{ url_for('donor_impact_reports') }}" class="sidebar-link">
+                <i class="fas fa-chart-line"></i>Impact Reports
+            </a>
+        </div>
+    </div>
+    
+    <div class="col-md-9">
+        <div class="card">
+            <div class="card-header text-center py-4">
+                <i class="fas fa-donate fa-3x mb-3 floating-icon"></i>
+                <h3 class="mb-0">Make a Donation</h3>
+                <p class="mb-0 opacity-75">Your contribution changes lives</p>
+            </div>
+            <div class="card-body p-4">
+                <form method="POST" action="{{ url_for('donor_make_donation') }}">
+                    <div class="row mb-4">
+                        <div class="col-12">
+                            <label class="form-label"><i class="fas fa-rupee-sign me-2" style="color: #DB7093;"></i>Donation Amount (₹)</label>
+                            <div class="row g-2 mb-3">
+                                <div class="col-3">
+                                    <button type="button" class="btn btn-outline-primary w-100 amount-btn" data-amount="500" style="border-radius: 15px; border: 2px solid #DB7093; color: #DB7093;">₹500</button>
+                                </div>
+                                <div class="col-3">
+                                    <button type="button" class="btn btn-outline-primary w-100 amount-btn" data-amount="1000" style="border-radius: 15px; border: 2px solid #DB7093; color: #DB7093;">₹1,000</button>
+                                </div>
+                                <div class="col-3">
+                                    <button type="button" class="btn btn-outline-primary w-100 amount-btn" data-amount="5000" style="border-radius: 15px; border: 2px solid #DB7093; color: #DB7093;">₹5,000</button>
+                                </div>
+                                <div class="col-3">
+                                    <button type="button" class="btn btn-outline-primary w-100 amount-btn" data-amount="10000" style="border-radius: 15px; border: 2px solid #DB7093; color: #DB7093;">₹10,000</button>
+                                </div>
+                            </div>
+                            <input type="number" class="form-control form-control-lg" name="amount" id="amount" required min="100" step="1" placeholder="Enter custom amount">
+                        </div>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <label class="form-label"><i class="fas fa-bullseye me-2" style="color: #DB7093;"></i>Donation Purpose</label>
+                        <select class="form-select form-select-lg" name="purpose" required>
+                            <option value="">-- Select Purpose --</option>
+                            <option value="Education Support">📚 Education Support</option>
+                            <option value="Medical Assistance">🏥 Medical Assistance</option>
+                            <option value="Food & Nutrition">🍽️ Food & Nutrition</option>
+                            <option value="Housing & Shelter">🏠 Housing & Shelter</option>
+                            <option value="Disaster Relief">🆘 Disaster Relief</option>
+                            <option value="Women Empowerment">👩 Women Empowerment</option>
+                            <option value="Child Welfare">👶 Child Welfare</option>
+                            <option value="General Fund">💝 General Fund</option>
+                        </select>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <label class="form-label"><i class="fas fa-credit-card me-2" style="color: #DB7093;"></i>Payment Method</label>
+                        <div class="row g-3">
+                            <div class="col-md-4">
+                                <input type="radio" class="btn-check" name="payment_method" id="upi" value="UPI" required>
+                                <label class="btn btn-outline-primary w-100 p-3" for="upi" style="border-radius: 15px; border: 2px solid #FFB6C1;">
+                                    <i class="fas fa-mobile-alt fa-2x mb-2" style="color: #C71585;"></i>
+                                    <br>UPI
+                                </label>
+                            </div>
+                            <div class="col-md-4">
+                                <input type="radio" class="btn-check" name="payment_method" id="netbanking" value="Net Banking">
+                                <label class="btn btn-outline-primary w-100 p-3" for="netbanking" style="border-radius: 15px; border: 2px solid #FFB6C1;">
+                                    <i class="fas fa-university fa-2x mb-2" style="color: #C71585;"></i>
+                                    <br>Net Banking
+                                </label>
+                            </div>
+                            <div class="col-md-4">
+                                <input type="radio" class="btn-check" name="payment_method" id="card" value="Card">
+                                <label class="btn btn-outline-primary w-100 p-3" for="card" style="border-radius: 15px; border: 2px solid #FFB6C1;">
+                                    <i class="fas fa-credit-card fa-2x mb-2" style="color: #C71585;"></i>
+                                    <br>Card
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="card mb-4 p-3" style="background: linear-gradient(135deg, #FFF0F5, #FFE4E1);">
+                        <div class="d-flex align-items-center">
+                            <i class="fas fa-shield-alt fa-2x me-3" style="color: #C71585;"></i>
+                            <div>
+                                <h6 class="mb-0">Secure & Transparent</h6>
+                                <small class="text-muted">Your donation is protected and 100% goes to verified beneficiaries</small>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="d-grid">
+                        <button type="submit" class="btn btn-primary btn-lg">
+                            <i class="fas fa-heart me-2"></i>Complete Donation
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+        
+        <div class="row mt-4 g-3">
+            <div class="col-md-4">
+                <div class="card p-3 text-center">
+                    <i class="fas fa-user-check fa-2x mb-2" style="color: #28a745;"></i>
+                    <h6>Verified Beneficiaries</h6>
+                    <small class="text-muted">All recipients are verified</small>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card p-3 text-center">
+                    <i class="fas fa-search-dollar fa-2x mb-2" style="color: #007bff;"></i>
+                    <h6>Track Your Impact</h6>
+                    <small class="text-muted">See how your donation is used</small>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card p-3 text-center">
+                    <i class="fas fa-receipt fa-2x mb-2" style="color: #fd7e14;"></i>
+                    <h6>Tax Benefits</h6>
+                    <small class="text-muted">Get donation receipts</small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    document.querySelectorAll('.amount-btn').forEach(btn => {
+        btn.addEventListener('click', function() {
+            document.getElementById('amount').value = this.dataset.amount;
+            document.querySelectorAll('.amount-btn').forEach(b => {
+                b.style.background = 'transparent';
+                b.style.color = '#DB7093';
+            });
+            this.style.background = 'linear-gradient(90deg, #DB7093, #C71585)';
+            this.style.color = 'white';
+        });
+    });
+</script>
+{% endblock %}

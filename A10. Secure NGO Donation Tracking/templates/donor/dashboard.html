@@ -1,0 +1,144 @@
+{% extends 'base.html' %}
+
+{% block title %}Donor Dashboard - NGO Fund Tracker{% endblock %}
+
+{% block navbar %}
+<nav class="navbar navbar-expand-lg">
+    <div class="container">
+        <a class="navbar-brand" href="{{ url_for('donor_dashboard') }}">
+            <i class="fas fa-hand-holding-heart me-2 floating-icon"></i>NGO Fund Tracker
+        </a>
+        <div class="d-flex align-items-center">
+            <span class="text-white me-3"><i class="fas fa-hand-holding-usd me-2"></i>{{ name }}</span>
+            <a href="{{ url_for('logout') }}" class="btn btn-light" style="border-radius: 25px;">
+                <i class="fas fa-sign-out-alt me-2"></i>Logout
+            </a>
+        </div>
+    </div>
+</nav>
+{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-3">
+        <div class="sidebar">
+            <h5 class="mb-4" style="color: #C71585;"><i class="fas fa-bars me-2"></i>Donor Menu</h5>
+            <a href="{{ url_for('donor_dashboard') }}" class="sidebar-link active">
+                <i class="fas fa-tachometer-alt"></i>Dashboard
+            </a>
+            <a href="{{ url_for('donor_make_donation') }}" class="sidebar-link">
+                <i class="fas fa-donate"></i>Make Donation
+            </a>
+            <a href="{{ url_for('donor_donation_history') }}" class="sidebar-link">
+                <i class="fas fa-history"></i>Donation History
+            </a>
+            <a href="{{ url_for('donor_impact_reports') }}" class="sidebar-link">
+                <i class="fas fa-chart-line"></i>Impact Reports
+            </a>
+        </div>
+    </div>
+    
+    <div class="col-md-9">
+        <div class="hero-section mb-4" style="padding: 30px;">
+            <h2><i class="fas fa-heart me-2 floating-icon"></i>Welcome, {{ name }}!</h2>
+            <p class="mb-0">Your generosity makes a difference</p>
+        </div>
+        
+        <div class="card mb-4 p-3">
+            <div class="d-flex align-items-center">
+                <div class="me-3">
+                    {% if donor.is_verified %}
+                    <span class="badge badge-verified p-3"><i class="fas fa-check-circle fa-2x"></i></span>
+                    {% else %}
+                    <span class="badge badge-pending p-3"><i class="fas fa-clock fa-2x"></i></span>
+                    {% endif %}
+                </div>
+                <div>
+                    <h5 class="mb-1">Account Status</h5>
+                    {% if donor.is_verified %}
+                    <p class="text-success mb-0"><i class="fas fa-shield-alt me-1"></i>Your account is verified. You can make donations.</p>
+                    {% else %}
+                    <p class="text-warning mb-0"><i class="fas fa-hourglass-half me-1"></i>Your account is pending verification by an administrator.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        
+        <div class="row g-4 mb-4">
+            <div class="col-md-4">
+                <div class="stat-card">
+                    <i class="fas fa-rupee-sign stat-icon pulse-icon"></i>
+                    <div class="stat-value">₹{{ "{:,.0f}".format(total_donated) }}</div>
+                    <div class="stat-label">Total Donated</div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="stat-card">
+                    <i class="fas fa-gift stat-icon pulse-icon"></i>
+                    <div class="stat-value">{{ donation_count }}</div>
+                    <div class="stat-label">Donations Made</div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="stat-card">
+                    <i class="fas fa-heart stat-icon pulse-icon"></i>
+                    <div class="stat-value">{{ donation_count * 3 }}</div>
+                    <div class="stat-label">Lives Impacted</div>
+                </div>
+            </div>
+        </div>
+        
+        {% if donor.is_verified %}
+        <div class="card mb-4">
+            <div class="card-body text-center py-4">
+                <i class="fas fa-donate fa-3x mb-3 floating-icon" style="color: #C71585;"></i>
+                <h4>Ready to Make a Difference?</h4>
+                <p class="text-muted">Your donation helps support verified beneficiaries in need</p>
+                <a href="{{ url_for('donor_make_donation') }}" class="btn btn-primary btn-lg">
+                    <i class="fas fa-hand-holding-heart me-2"></i>Make a Donation
+                </a>
+            </div>
+        </div>
+        {% endif %}
+        
+        <div class="card">
+            <div class="card-header">
+                <i class="fas fa-history me-2"></i>Recent Donations
+            </div>
+            <div class="card-body">
+                {% if recent_donations %}
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead>
+                            <tr>
+                                <th><i class="fas fa-hashtag me-1"></i>Transaction ID</th>
+                                <th><i class="fas fa-rupee-sign me-1"></i>Amount</th>
+                                <th><i class="fas fa-bullseye me-1"></i>Purpose</th>
+                                <th><i class="fas fa-calendar me-1"></i>Date</th>
+                                <th><i class="fas fa-info-circle me-1"></i>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for donation in recent_donations %}
+                            <tr>
+                                <td>{{ donation.transaction_id[:15] }}...</td>
+                                <td>₹{{ "{:,.2f}".format(donation.amount) }}</td>
+                                <td>{{ donation.purpose }}</td>
+                                <td>{{ donation.created_at.strftime('%d %b %Y') }}</td>
+                                <td><span class="badge badge-verified">{{ donation.status }}</span></td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="text-center py-4">
+                    <i class="fas fa-inbox fa-3x mb-3" style="color: #FFB6C1;"></i>
+                    <p class="text-muted">No donations yet. Start making a difference today!</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

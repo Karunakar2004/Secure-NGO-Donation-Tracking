@@ -1,0 +1,136 @@
+{% extends 'base.html' %}
+
+{% block title %}Beneficiary Verification - NGO Fund Tracker{% endblock %}
+
+{% block navbar %}
+<nav class="navbar navbar-expand-lg">
+    <div class="container">
+        <a class="navbar-brand" href="{{ url_for('nfsa_dashboard') }}">
+            <i class="fas fa-hand-holding-heart me-2 floating-icon"></i>NGO Fund Tracker
+        </a>
+        <div class="d-flex align-items-center">
+            <span class="text-white me-3"><i class="fas fa-user-tie me-2"></i>{{ name }}</span>
+            <a href="{{ url_for('logout') }}" class="btn btn-light" style="border-radius: 25px;">
+                <i class="fas fa-sign-out-alt me-2"></i>Logout
+            </a>
+        </div>
+    </div>
+</nav>
+{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-3">
+        <div class="sidebar">
+            <h5 class="mb-4" style="color: #57aadd;"><i class="fas fa-bars me-2"></i>NFSA Menu</h5>
+            <a href="{{ url_for('nfsa_dashboard') }}" class="sidebar-link">
+                <i class="fas fa-tachometer-alt"></i>Dashboard Overview
+            </a>
+            <a href="{{ url_for('nfsa_fund_allocation') }}" class="sidebar-link">
+                <i class="fas fa-hand-holding-usd"></i>Fund Allocation
+            </a>
+            <a href="{{ url_for('nfsa_beneficiary_verification') }}" class="sidebar-link active">
+                <i class="fas fa-user-check"></i>Beneficiary Verification
+            </a>
+            <a href="{{ url_for('nfsa_donor_verification') }}" class="sidebar-link">
+                <i class="fas fa-donate"></i>Donor Verification
+            </a>
+            <a href="{{ url_for('nfsa_financial_reports') }}" class="sidebar-link">
+                <i class="fas fa-chart-bar"></i>Financial Reports
+            </a>
+        </div>
+    </div>
+    
+    <div class="col-md-9">
+        <div class="card">
+            <div class="card-header">
+                <i class="fas fa-user-check me-2"></i>Beneficiary Verification Panel
+            </div>
+            <div class="card-body">
+                {% if beneficiaries %}
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead>
+                            <tr>
+                                <th><i class="fas fa-user me-1"></i>Name</th>
+                                <th><i class="fas fa-envelope me-1"></i>Email</th>
+                                <th><i class="fas fa-phone me-1"></i>Phone</th>
+                                <th><i class="fas fa-tag me-1"></i>Category</th>
+                                <th><i class="fas fa-users me-1"></i>Family</th>
+                                <th><i class="fas fa-rupee-sign me-1"></i>Income</th>
+                                <th><i class="fas fa-info-circle me-1"></i>Status</th>
+                                <th><i class="fas fa-cogs me-1"></i>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for b in beneficiaries %}
+                            <tr>
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        <div class="rounded-circle d-flex align-items-center justify-content-center me-2" style="width: 35px; height: 35px; background: linear-gradient(135deg, #FFE4E1, #FFB6C1);">
+                                            <i class="fas fa-user" style="color: #C71585;"></i>
+                                        </div>
+                                        {{ b.full_name }}
+                                    </div>
+                                </td>
+                                <td>{{ b.email }}</td>
+                                <td>{{ b.phone }}</td>
+                                <td><span class="badge" style="background: linear-gradient(90deg, #DB7093, #C71585);">{{ b.need_category }}</span></td>
+                                <td>{{ b.family_members }}</td>
+                                <td>₹{{ "{:,.0f}".format(b.monthly_income) }}</td>
+                                <td>
+                                    {% if b.is_verified %}
+                                    <span class="badge badge-verified"><i class="fas fa-check-circle me-1"></i>Verified</span>
+                                    {% else %}
+                                    <span class="badge badge-pending"><i class="fas fa-clock me-1"></i>Pending</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if not b.is_verified %}
+                                    <form method="POST" action="{{ url_for('nfsa_beneficiary_verification') }}" class="d-inline">
+                                        <input type="hidden" name="beneficiary_id" value="{{ b.id }}">
+                                        <button type="submit" name="action" value="verify" class="btn btn-success btn-sm">
+                                            <i class="fas fa-check"></i>
+                                        </button>
+                                        <button type="submit" name="action" value="reject" class="btn btn-danger btn-sm">
+                                            <i class="fas fa-times"></i>
+                                        </button>
+                                    </form>
+                                    {% else %}
+                                    <span class="text-success"><i class="fas fa-check-double"></i></span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="text-center py-5">
+                    <i class="fas fa-users fa-4x mb-3 floating-icon" style="color: #FFB6C1;"></i>
+                    <h5>No Beneficiaries Registered</h5>
+                    <p class="text-muted">Beneficiaries will appear here once they register</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        
+        <div class="row mt-4">
+            <div class="col-md-6">
+                <div class="card p-3 text-center">
+                    <i class="fas fa-check-circle fa-2x mb-2" style="color: #28a745;"></i>
+                    <h5>{{ beneficiaries|selectattr('is_verified')|list|length }}</h5>
+                    <p class="text-muted mb-0">Verified Beneficiaries</p>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="card p-3 text-center">
+                    <i class="fas fa-clock fa-2x mb-2" style="color: #ffc107;"></i>
+                    <h5>{{ beneficiaries|rejectattr('is_verified')|list|length }}</h5>
+                    <p class="text-muted mb-0">Pending Verification</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

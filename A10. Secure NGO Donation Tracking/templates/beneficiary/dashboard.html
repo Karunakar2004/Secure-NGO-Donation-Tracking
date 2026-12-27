@@ -1,0 +1,155 @@
+{% extends 'base.html' %}
+
+{% block title %}Beneficiary Dashboard - NGO Fund Tracker{% endblock %}
+
+{% block navbar %}
+<nav class="navbar navbar-expand-lg">
+    <div class="container">
+        <a class="navbar-brand" href="{{ url_for('beneficiary_dashboard') }}">
+            <i class="fas fa-hand-holding-heart me-2 floating-icon"></i>NGO Fund Tracker
+        </a>
+        <div class="d-flex align-items-center">
+            <span class="text-white me-3"><i class="fas fa-user me-2"></i>{{ name }}</span>
+            <a href="{{ url_for('logout') }}" class="btn btn-light" style="border-radius: 25px;">
+                <i class="fas fa-sign-out-alt me-2"></i>Logout
+            </a>
+        </div>
+    </div>
+</nav>
+{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-3">
+        <div class="sidebar">
+            <h5 class="mb-4" style="color: #88e446;"><i class="fas fa-bars me-2"></i>Beneficiary Menu</h5>
+            <a href="{{ url_for('beneficiary_dashboard') }}" class="sidebar-link active">
+                <i class="fas fa-tachometer-alt"></i>Dashboard
+            </a>
+            <a href="{{ url_for('beneficiary_allocated_funds') }}" class="sidebar-link">
+                <i class="fas fa-wallet"></i>Allocated Funds
+            </a>
+            <a href="{{ url_for('beneficiary_submit_utilization') }}" class="sidebar-link">
+                <i class="fas fa-file-invoice"></i>Submit Utilization
+            </a>
+            <a href="{{ url_for('beneficiary_assistance_history') }}" class="sidebar-link">
+                <i class="fas fa-history"></i>Assistance History
+            </a>
+        </div>
+    </div>
+    
+    <div class="col-md-9">
+        <div class="hero-section mb-4" style="padding: 30px;">
+            <h2><i class="fas fa-hands-helping me-2 floating-icon"></i>Welcome, {{ name }}!</h2>
+            <p class="mb-0">Your Beneficiary Dashboard</p>
+        </div>
+        
+        <div class="card mb-4 p-3">
+            <div class="d-flex align-items-center">
+                <div class="me-3">
+                    {% if beneficiary.is_verified %}
+                    <span class="badge badge-verified p-3"><i class="fas fa-check-circle fa-2x"></i></span>
+                    {% else %}
+                    <span class="badge badge-pending p-3"><i class="fas fa-clock fa-2x"></i></span>
+                    {% endif %}
+                </div>
+                <div>
+                    <h5 class="mb-1">Verification Status</h5>
+                    {% if beneficiary.is_verified %}
+                    <p class="text-success mb-0"><i class="fas fa-shield-alt me-1"></i>Your account is verified. You can receive allocated funds.</p>
+                    {% else %}
+                    <p class="text-warning mb-0"><i class="fas fa-hourglass-half me-1"></i>Your application is under review. Please wait for verification.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        
+        <div class="row g-4 mb-4">
+            <div class="col-md-4">
+                <div class="stat-card">
+                    <i class="fas fa-rupee-sign stat-icon pulse-icon"></i>
+                    <div class="stat-value">₹{{ "{:,.0f}".format(total_received) }}</div>
+                    <div class="stat-label">Total Received</div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="stat-card">
+                    <i class="fas fa-check-double stat-icon pulse-icon"></i>
+                    <div class="stat-value">₹{{ "{:,.0f}".format(total_utilized) }}</div>
+                    <div class="stat-label">Utilized & Verified</div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="stat-card">
+                    <i class="fas fa-file-alt stat-icon pulse-icon"></i>
+                    <div class="stat-value">{{ pending_reports }}</div>
+                    <div class="stat-label">Pending Reports</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="card mb-4">
+            <div class="card-header">
+                <i class="fas fa-info-circle me-2"></i>Your Profile
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <p><i class="fas fa-tag me-2" style="color: #DB7093;"></i><strong>Category:</strong> {{ beneficiary.need_category }}</p>
+                        <p><i class="fas fa-users me-2" style="color: #DB7093;"></i><strong>Family Members:</strong> {{ beneficiary.family_members }}</p>
+                    </div>
+                    <div class="col-md-6">
+                        <p><i class="fas fa-rupee-sign me-2" style="color: #DB7093;"></i><strong>Monthly Income:</strong> ₹{{ "{:,.0f}".format(beneficiary.monthly_income) }}</p>
+                        <p><i class="fas fa-file-alt me-2" style="color: #DB7093;"></i><strong>Document:</strong> {{ beneficiary.verification_document }}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="card">
+            <div class="card-header">
+                <i class="fas fa-history me-2"></i>Recent Allocations
+            </div>
+            <div class="card-body">
+                {% if recent_allocations %}
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead>
+                            <tr>
+                                <th><i class="fas fa-hashtag me-1"></i>ID</th>
+                                <th><i class="fas fa-rupee-sign me-1"></i>Amount</th>
+                                <th><i class="fas fa-bullseye me-1"></i>Purpose</th>
+                                <th><i class="fas fa-calendar me-1"></i>Date</th>
+                                <th><i class="fas fa-info-circle me-1"></i>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for alloc in recent_allocations %}
+                            <tr>
+                                <td>#{{ alloc.id }}</td>
+                                <td>₹{{ "{:,.2f}".format(alloc.amount) }}</td>
+                                <td>{{ alloc.purpose }}</td>
+                                <td>{{ alloc.created_at.strftime('%d %b %Y') }}</td>
+                                <td>
+                                    {% if alloc.status == 'approved' %}
+                                    <span class="badge badge-verified">Approved</span>
+                                    {% else %}
+                                    <span class="badge badge-pending">{{ alloc.status }}</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="text-center py-4">
+                    <i class="fas fa-inbox fa-3x mb-3" style="color: #FFB6C1;"></i>
+                    <p class="text-muted">No allocations yet. Funds will appear here once allocated to you.</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

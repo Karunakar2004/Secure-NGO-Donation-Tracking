@@ -1,0 +1,221 @@
+{% extends 'base.html' %}
+
+{% block title %}Impact Reports - NGO Fund Tracker{% endblock %}
+
+{% block navbar %}
+<nav class="navbar navbar-expand-lg">
+    <div class="container">
+        <a class="navbar-brand" href="{{ url_for('donor_dashboard') }}">
+            <i class="fas fa-hand-holding-heart me-2 floating-icon"></i>NGO Fund Tracker
+        </a>
+        <div class="d-flex align-items-center">
+            <span class="text-white me-3"><i class="fas fa-hand-holding-usd me-2"></i>{{ name }}</span>
+            <a href="{{ url_for('logout') }}" class="btn btn-light" style="border-radius: 25px;">
+                <i class="fas fa-sign-out-alt me-2"></i>Logout
+            </a>
+        </div>
+    </div>
+</nav>
+{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-3">
+        <div class="sidebar">
+            <h5 class="mb-4" style="color: #C71585;"><i class="fas fa-bars me-2"></i>Donor Menu</h5>
+            <a href="{{ url_for('donor_dashboard') }}" class="sidebar-link">
+                <i class="fas fa-tachometer-alt"></i>Dashboard
+            </a>
+            <a href="{{ url_for('donor_make_donation') }}" class="sidebar-link">
+                <i class="fas fa-donate"></i>Make Donation
+            </a>
+            <a href="{{ url_for('donor_donation_history') }}" class="sidebar-link">
+                <i class="fas fa-history"></i>Donation History
+            </a>
+            <a href="{{ url_for('donor_impact_reports') }}" class="sidebar-link active">
+                <i class="fas fa-chart-line"></i>Impact Reports
+            </a>
+        </div>
+    </div>
+    
+    <div class="col-md-9">
+        <div class="hero-section mb-4" style="padding: 30px;">
+            <i class="fas fa-chart-line fa-3x mb-3 floating-icon"></i>
+            <h2>Your Impact Report</h2>
+            <p class="mb-0">See how your generosity is making a difference</p>
+        </div>
+        
+        <div class="row g-4 mb-4">
+            <div class="col-md-4">
+                <div class="stat-card">
+                    <i class="fas fa-rupee-sign stat-icon pulse-icon"></i>
+                    <div class="stat-value">₹{{ "{:,.0f}".format(total_donated) }}</div>
+                    <div class="stat-label">Total Contributed</div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="stat-card">
+                    <i class="fas fa-hand-holding-heart stat-icon pulse-icon"></i>
+                    <div class="stat-value">₹{{ "{:,.0f}".format(total_allocated) }}</div>
+                    <div class="stat-label">Funds Allocated</div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="stat-card">
+                    <i class="fas fa-users stat-icon pulse-icon"></i>
+                    <div class="stat-value">{{ beneficiaries_helped }}</div>
+                    <div class="stat-label">Beneficiaries Helped</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="card mb-4">
+            <div class="card-header">
+                <i class="fas fa-chart-pie me-2"></i>Impact by Category
+            </div>
+            <div class="card-body">
+                {% if impact_by_category %}
+                <div class="row">
+                    <div class="col-md-6">
+                        <canvas id="impactChart" height="300"></canvas>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="list-group">
+                            {% for category, amount in impact_by_category %}
+                            <div class="list-group-item d-flex justify-content-between align-items-center">
+                                <div>
+                                    <i class="fas fa-circle me-2" style="color: #DB7093;"></i>
+                                    {{ category }}
+                                </div>
+                                <span class="badge" style="background: linear-gradient(90deg, #DB7093, #C71585);">₹{{ "{:,.0f}".format(amount) }}</span>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+                {% else %}
+                <div class="text-center py-5">
+                    <i class="fas fa-chart-pie fa-4x mb-3" style="color: #FFB6C1;"></i>
+                    <h5>No Impact Data Yet</h5>
+                    <p class="text-muted">Your donations are awaiting allocation to beneficiaries</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        
+        <div class="row g-4">
+            <div class="col-md-6">
+                <div class="card h-100">
+                    <div class="card-header">
+                        <i class="fas fa-trophy me-2"></i>Your Achievements
+                    </div>
+                    <div class="card-body">
+                        <div class="d-flex align-items-center mb-3 p-3 rounded" style="background: linear-gradient(135deg, #FFD700, #FFA500);">
+                            <i class="fas fa-medal fa-2x me-3 text-white"></i>
+                            <div class="text-white">
+                                <h6 class="mb-0">Generous Donor</h6>
+                                <small>Thank you for your contributions!</small>
+                            </div>
+                        </div>
+                        
+                        {% if total_donated >= 10000 %}
+                        <div class="d-flex align-items-center mb-3 p-3 rounded" style="background: linear-gradient(135deg, #C0C0C0, #A9A9A9);">
+                            <i class="fas fa-star fa-2x me-3 text-white"></i>
+                            <div class="text-white">
+                                <h6 class="mb-0">Silver Philanthropist</h6>
+                                <small>Donated ₹10,000+</small>
+                            </div>
+                        </div>
+                        {% endif %}
+                        
+                        {% if beneficiaries_helped >= 5 %}
+                        <div class="d-flex align-items-center p-3 rounded" style="background: linear-gradient(135deg, #DB7093, #C71585);">
+                            <i class="fas fa-heart fa-2x me-3 text-white"></i>
+                            <div class="text-white">
+                                <h6 class="mb-0">Community Champion</h6>
+                                <small>Helped 5+ beneficiaries</small>
+                            </div>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-6">
+                <div class="card h-100">
+                    <div class="card-header">
+                        <i class="fas fa-lightbulb me-2"></i>Impact Highlights
+                    </div>
+                    <div class="card-body">
+                        <div class="mb-3">
+                            <div class="d-flex align-items-center">
+                                <div class="rounded-circle p-3 me-3" style="background: linear-gradient(135deg, #FFF0F5, #FFE4E1);">
+                                    <i class="fas fa-graduation-cap fa-lg" style="color: #C71585;"></i>
+                                </div>
+                                <div>
+                                    <h6 class="mb-0">Education Support</h6>
+                                    <small class="text-muted">Helping children access quality education</small>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <div class="d-flex align-items-center">
+                                <div class="rounded-circle p-3 me-3" style="background: linear-gradient(135deg, #FFF0F5, #FFE4E1);">
+                                    <i class="fas fa-heartbeat fa-lg" style="color: #C71585;"></i>
+                                </div>
+                                <div>
+                                    <h6 class="mb-0">Medical Aid</h6>
+                                    <small class="text-muted">Providing healthcare to those in need</small>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div>
+                            <div class="d-flex align-items-center">
+                                <div class="rounded-circle p-3 me-3" style="background: linear-gradient(135deg, #FFF0F5, #FFE4E1);">
+                                    <i class="fas fa-home fa-lg" style="color: #C71585;"></i>
+                                </div>
+                                <div>
+                                    <h6 class="mb-0">Shelter & Housing</h6>
+                                    <small class="text-muted">Building safe homes for families</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    const labels = [{% for item in impact_by_category %}'{{ item[0] }}'{% if not loop.last %}, {% endif %}{% endfor %}];
+    const data = [{% for item in impact_by_category %}{{ item[1] }}{% if not loop.last %}, {% endif %}{% endfor %}];
+    
+    if (labels.length > 0) {
+        const pinkColors = ['#FFB6C1', '#FF69B4', '#DB7093', '#C71585', '#FF1493', '#FFC0CB', '#FFE4E1', '#F08080'];
+        
+        new Chart(document.getElementById('impactChart'), {
+            type: 'doughnut',
+            data: {
+                labels: labels,
+                datasets: [{
+                    data: data,
+                    backgroundColor: pinkColors,
+                    borderWidth: 2,
+                    borderColor: '#fff'
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: { position: 'bottom' }
+                }
+            }
+        });
+    }
+</script>
+{% endblock %}

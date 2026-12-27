@@ -1,0 +1,162 @@
+{% extends 'base.html' %}
+
+{% block title %}Donation History - NGO Fund Tracker{% endblock %}
+
+{% block navbar %}
+<nav class="navbar navbar-expand-lg">
+    <div class="container">
+        <a class="navbar-brand" href="{{ url_for('donor_dashboard') }}">
+            <i class="fas fa-hand-holding-heart me-2 floating-icon"></i>NGO Fund Tracker
+        </a>
+        <div class="d-flex align-items-center">
+            <span class="text-white me-3"><i class="fas fa-hand-holding-usd me-2"></i>{{ name }}</span>
+            <a href="{{ url_for('logout') }}" class="btn btn-light" style="border-radius: 25px;">
+                <i class="fas fa-sign-out-alt me-2"></i>Logout
+            </a>
+        </div>
+    </div>
+</nav>
+{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-3">
+        <div class="sidebar">
+            <h5 class="mb-4" style="color: #C71585;"><i class="fas fa-bars me-2"></i>Donor Menu</h5>
+            <a href="{{ url_for('donor_dashboard') }}" class="sidebar-link">
+                <i class="fas fa-tachometer-alt"></i>Dashboard
+            </a>
+            <a href="{{ url_for('donor_make_donation') }}" class="sidebar-link">
+                <i class="fas fa-donate"></i>Make Donation
+            </a>
+            <a href="{{ url_for('donor_donation_history') }}" class="sidebar-link active">
+                <i class="fas fa-history"></i>Donation History
+            </a>
+            <a href="{{ url_for('donor_impact_reports') }}" class="sidebar-link">
+                <i class="fas fa-chart-line"></i>Impact Reports
+            </a>
+        </div>
+    </div>
+    
+    <div class="col-md-9">
+        <div class="card">
+            <div class="card-header">
+                <i class="fas fa-history me-2"></i>Your Donation History
+            </div>
+            <div class="card-body">
+                {% if donation_data %}
+                {% for item in donation_data %}
+                <div class="card mb-4" style="border: 1px solid #FFB6C1;">
+                    <div class="card-header d-flex justify-content-between align-items-center" style="background: linear-gradient(90deg, #FFF0F5, #FFE4E1);">
+                        <div>
+                            <i class="fas fa-receipt me-2" style="color: #C71585;"></i>
+                            <strong>{{ item.donation.transaction_id }}</strong>
+                        </div>
+                        <span class="badge badge-verified">{{ item.donation.status }}</span>
+                    </div>
+                    <div class="card-body">
+                        <div class="row mb-3">
+                            <div class="col-md-3">
+                                <div class="text-center p-3 rounded" style="background: linear-gradient(135deg, #FFF0F5, #FFE4E1);">
+                                    <i class="fas fa-rupee-sign fa-2x mb-2" style="color: #C71585;"></i>
+                                    <h4 class="mb-0">₹{{ "{:,.2f}".format(item.donation.amount) }}</h4>
+                                    <small class="text-muted">Donated</small>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="text-center p-3 rounded" style="background: linear-gradient(135deg, #d4edda, #c3e6cb);">
+                                    <i class="fas fa-hand-holding-heart fa-2x mb-2" style="color: #28a745;"></i>
+                                    <h4 class="mb-0">₹{{ "{:,.2f}".format(item.donation.allocated_amount) }}</h4>
+                                    <small class="text-muted">Allocated</small>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="text-center p-3 rounded" style="background: linear-gradient(135deg, #cce5ff, #b8daff);">
+                                    <i class="fas fa-check-double fa-2x mb-2" style="color: #007bff;"></i>
+                                    <h4 class="mb-0">₹{{ "{:,.2f}".format(item.utilization) }}</h4>
+                                    <small class="text-muted">Utilized</small>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="text-center p-3 rounded" style="background: linear-gradient(135deg, #fff3cd, #ffeeba);">
+                                    <i class="fas fa-percentage fa-2x mb-2" style="color: #ffc107;"></i>
+                                    <h4 class="mb-0">{{ "{:.1f}".format(item.utilization_percent) }}%</h4>
+                                    <small class="text-muted">Utilization</small>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="row mb-3">
+                            <div class="col-md-4">
+                                <p class="mb-1"><i class="fas fa-bullseye me-2" style="color: #DB7093;"></i><strong>Purpose:</strong></p>
+                                <p class="text-muted">{{ item.donation.purpose }}</p>
+                            </div>
+                            <div class="col-md-4">
+                                <p class="mb-1"><i class="fas fa-credit-card me-2" style="color: #DB7093;"></i><strong>Payment:</strong></p>
+                                <p class="text-muted">{{ item.donation.payment_method }}</p>
+                            </div>
+                            <div class="col-md-4">
+                                <p class="mb-1"><i class="fas fa-calendar me-2" style="color: #DB7093;"></i><strong>Date:</strong></p>
+                                <p class="text-muted">{{ item.donation.created_at.strftime('%d %b %Y, %H:%M') }}</p>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="mb-2"><i class="fas fa-tasks me-2" style="color: #DB7093;"></i>Utilization Progress</label>
+                            <div class="progress">
+                                <div class="progress-bar" style="width: {{ item.utilization_percent }}%">
+                                    {{ "{:.1f}".format(item.utilization_percent) }}%
+                                </div>
+                            </div>
+                        </div>
+                        
+                        {% if item.allocations %}
+                        <div class="mt-3">
+                            <h6><i class="fas fa-users me-2" style="color: #C71585;"></i>Beneficiaries Helped:</h6>
+                            <div class="table-responsive">
+                                <table class="table table-sm mb-0">
+                                    <thead style="background: #FFF0F5;">
+                                        <tr>
+                                            <th>Beneficiary</th>
+                                            <th>Amount</th>
+                                            <th>Purpose</th>
+                                            <th>Status</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for alloc in item.allocations %}
+                                        <tr>
+                                            <td>{{ alloc.beneficiary.full_name }}</td>
+                                            <td>₹{{ "{:,.2f}".format(alloc.amount) }}</td>
+                                            <td>{{ alloc.purpose }}</td>
+                                            <td><span class="badge badge-verified">{{ alloc.status }}</span></td>
+                                        </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                        {% else %}
+                        <div class="text-center py-3" style="background: #FFF0F5; border-radius: 10px;">
+                            <i class="fas fa-clock me-2" style="color: #ffc107;"></i>
+                            <span class="text-muted">Awaiting allocation to beneficiaries</span>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endfor %}
+                {% else %}
+                <div class="text-center py-5">
+                    <i class="fas fa-inbox fa-4x mb-3 floating-icon" style="color: #FFB6C1;"></i>
+                    <h5>No Donations Yet</h5>
+                    <p class="text-muted">Start making a difference today!</p>
+                    <a href="{{ url_for('donor_make_donation') }}" class="btn btn-primary">
+                        <i class="fas fa-donate me-2"></i>Make Your First Donation
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

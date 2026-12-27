@@ -1,0 +1,101 @@
+{% extends 'base.html' %}
+
+{% block title %}Donor Signup - NGO Fund Tracker{% endblock %}
+
+{% block navbar %}
+<nav class="navbar navbar-expand-lg">
+    <div class="container">
+        <a class="navbar-brand" href="{{ url_for('home') }}">
+            <i class="fas fa-hand-holding-heart me-2 floating-icon"></i>NGO Fund Tracker
+        </a>
+        <a href="{{ url_for('home') }}" class="btn btn-light" style="border-radius: 25px;">
+            <i class="fas fa-home me-2"></i>Home
+        </a>
+    </div>
+</nav>
+{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-7">
+        <div class="card">
+            <div class="card-header text-center py-4">
+                <i class="fas fa-hand-holding-usd fa-3x mb-3 floating-icon"></i>
+                <h3 class="mb-0">Donor Registration</h3>
+                <p class="mb-0 opacity-75">Become a Verified Donor</p>
+            </div>
+            <div class="card-body p-4">
+                <form method="POST" action="{{ url_for('donor_signup') }}">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label"><i class="fas fa-user me-2" style="color: #DB7093;"></i>Full Name</label>
+                            <input type="text" class="form-control" name="full_name" required placeholder="Enter your full name">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label"><i class="fas fa-envelope me-2" style="color: #DB7093;"></i>Email Address</label>
+                            <input type="email" class="form-control" name="email" required placeholder="donor@email.com">
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label"><i class="fas fa-phone me-2" style="color: #DB7093;"></i>Phone Number</label>
+                            <input type="tel" class="form-control" name="phone" required placeholder="+91 9876543210">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label"><i class="fas fa-file-invoice me-2" style="color: #DB7093;"></i>PAN Number (Optional)</label>
+                            <input type="text" class="form-control" name="pan_number" placeholder="ABCDE1234F">
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label"><i class="fas fa-map-marker-alt me-2" style="color: #DB7093;"></i>Address</label>
+                        <textarea class="form-control" name="address" required rows="2" placeholder="Enter your complete address"></textarea>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label"><i class="fas fa-id-card me-2" style="color: #DB7093;"></i>ID Type</label>
+                            <select class="form-select" name="id_type" required>
+                                <option value="">-- Select ID Type --</option>
+                                <option value="Aadhar Card">Aadhar Card</option>
+                                <option value="Passport">Passport</option>
+                                <option value="Voter ID">Voter ID</option>
+                                <option value="Driving License">Driving License</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label"><i class="fas fa-hashtag me-2" style="color: #DB7093;"></i>ID Number</label>
+                            <input type="text" class="form-control" name="id_number" required placeholder="Enter ID number">
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label"><i class="fas fa-lock me-2" style="color: #DB7093;"></i>Password</label>
+                        <input type="password" class="form-control" name="password" required minlength="6" placeholder="Minimum 6 characters">
+                    </div>
+                    
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle me-2"></i>
+                        Your account will be verified by an administrator before you can make donations.
+                    </div>
+                    
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-primary btn-lg">
+                            <i class="fas fa-user-plus me-2"></i>Register as Donor
+                        </button>
+                    </div>
+                </form>
+                
+                <div class="text-center mt-4">
+                    <p class="mb-0">Already have an account? 
+                        <a href="{{ url_for('donor_login') }}" style="color: #C71585; font-weight: 600;">
+                            <i class="fas fa-sign-in-alt me-1"></i>Login here
+                        </a>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
